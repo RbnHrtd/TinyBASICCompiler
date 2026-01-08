@@ -31,6 +31,9 @@ class TokenType(enum.Enum):
     LTEQ = 208
     GT = 209
     GTEQ = 210
+    COMMA = 211
+    LPARENT = 212
+    RPARENT = 213
 
 
 class Token:

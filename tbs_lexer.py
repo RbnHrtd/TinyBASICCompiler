@@ -1,4 +1,4 @@
-from tokens import TokenType, Token
+from tbs_token import TokenType, Token
 import sys
 
 
@@ -60,6 +60,12 @@ class Lexer:
             token = Token(self.currentChar, TokenType.SLASH)
         elif self.currentChar == "=":
             token = Token(self.currentChar, TokenType.EQ)
+        elif self.currentChar == ",":
+            token = Token(self.currentChar, TokenType.COMMA)
+        elif self.currentChar == "(":
+            token = Token(self.currentChar, TokenType.LPARENT)
+        elif self.currentChar == ")":
+            token = Token(self.currentChar, TokenType.RPARENT)
         elif self.currentChar == "\n":
             token = Token(self.currentChar, TokenType.NEWLINE)
         elif self.currentChar == "\0":
