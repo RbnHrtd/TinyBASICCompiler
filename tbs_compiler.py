@@ -1,5 +1,6 @@
 from tbs_lexer import Lexer
 from tbs_parser import Parser
+from tbs_encoder import Encoder
 import sys
 
 
@@ -13,9 +14,11 @@ def main():
         source = inputFile.read()
 
     lexer = Lexer(source)
-    parser = Parser(lexer)
+    encoder = Encoder("out.c")
+    parser = Parser(lexer, encoder)
 
     parser.program()
+    encoder.writeFile()
 
     print("FINISHED PARSING")
 
