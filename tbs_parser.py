@@ -10,6 +10,10 @@ class Parser:
         self.peekToken = None
         self.currentLine = -1
 
+        self.symbols = set()
+        self.lineLabel = set()
+        self.lineJumps = set()
+
         self.nextToken()
         self.nextToken()
 
@@ -52,11 +56,23 @@ class Parser:
         while not self.checkToken(TokenType.EOF):
             self.line()
 
+        for label in self.lineJumps:
+            if label not in self.lineLabel:
+                self.abort("Attempting to GOTO to an undeclared label: " + label)
+
     # line ::= number statement CR | statement CR
     def line(self):
         self.currentLine += 1
         if self.checkToken(TokenType.NUMBER):
             print("# LINE")
+
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.currentToken.text in self.lineLabel:
+                self.abort(
+                    "Line number already in use by another line. Error line: "
+                    + str(self.currentLine)
+                )
+            self.lineLabel.add(self.currentToken.text)
 
             self.nextToken()
             self.statement()
@@ -104,7 +120,12 @@ class Parser:
             print("GOTO")
 
             self.nextToken()
-            self.expression()
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.checkToken(TokenType.NUMBER) and self.checkPeek(TokenType.NEWLINE):
+                self.lineJumps.add(self.currentToken.text)
+                self.nextToken()
+            else:
+                self.expression()
         elif self.checkToken(TokenType.INPUT):
             print("INPUT")
 
@@ -114,6 +135,9 @@ class Parser:
             print("LET")
 
             self.nextToken()
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.currentToken.text not in self.symbols:
+                self.symbols.add(self.currentToken.text)
             self.match(TokenType.IDENT)
             self.match(TokenType.EQ)
             self.expression()
@@ -121,7 +145,12 @@ class Parser:
             print("GOSUB")
 
             self.nextToken()
-            self.expression()
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.checkToken(TokenType.NUMBER):
+                self.lineJumps.add(self.currentToken.text)
+                self.nextToken()
+            else:
+                self.expression()
         elif self.checkToken(TokenType.RETURN):
             print("RETURN")
 
@@ -201,6 +230,14 @@ class Parser:
     # factor ::= var | number | (expression)
     def factor(self):
         if self.checkToken(TokenType.IDENT):
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.currentToken.text not in self.symbols:
+                self.abort(
+                    'Referencing variable before assignment: "'
+                    + self.currentToken.text
+                    + '". Error line: '
+                    + str(self.currentLine)
+                )
             self.nextToken()
         elif self.checkToken(TokenType.NUMBER):
             self.nextToken()
@@ -235,8 +272,14 @@ class Parser:
     def varList(self):
         print("VAR-LIST")
 
+        assert self.currentToken is not None  # Borrar al terminar
+        if self.currentToken.text not in self.symbols:
+            self.symbols.add(self.currentToken.text)
         self.match(TokenType.IDENT)
 
         while self.checkToken(TokenType.COMMA):
             self.nextToken()
+            assert self.currentToken is not None  # Borrar al terminar
+            if self.currentToken.text not in self.symbols:
+                self.symbols.add(self.currentToken.text)
             self.match(TokenType.IDENT)
