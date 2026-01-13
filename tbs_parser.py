@@ -227,10 +227,10 @@ class Parser:
         while self.checkToken(TokenType.COMMA):
             self.nextToken()
             if self.checkToken(TokenType.STRING):
-                outputStr += ", " + self.currentToken.text
+                outputStr += self.currentToken.text
                 self.nextToken()
             elif not self.checkToken(TokenType.COMMA):
-                outputStr += ", %d"
+                outputStr += "%d"
                 exprs.append(self.expression())
             else:
                 self.abort(

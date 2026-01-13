@@ -5,22 +5,22 @@ import sys
 
 
 def main():
-    print("Tiny BASIC to C transpiler")
+    print("Tiny BASIC to C compiler.")
 
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3:
         sys.exit("Error: Compiler requires a source to compile.")
 
     with open(sys.argv[1], "r") as inputFile:
         source = inputFile.read()
 
     lexer = Lexer(source)
-    encoder = Encoder("out.c")
+    encoder = Encoder(sys.argv[2])
     parser = Parser(lexer, encoder)
 
     parser.program()
     encoder.writeFile()
 
-    print("FINISHED PARSING")
+    print("Finished Compiling to C.")
 
 
 main()
