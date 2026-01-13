@@ -109,7 +109,8 @@ class Parser:
                     + str(self.lineNums[self.currentLine])
                 )
             self.lineLabel.add(self.currentToken.text)
-            self.encoder.emitLine(f"case {self.currentToken.text}:")
+            stripped = (str(self.currentToken.text)).lstrip("0")
+            self.encoder.emitLine(f"case {stripped}:")
 
             self.nextToken()
             self.statement()
@@ -310,6 +311,8 @@ class Parser:
         ):
             if self.checkToken(TokenType.EQ):
                 op = "=="
+            elif self.checkToken(TokenType.NOTEQ):
+                op = "!="
             else:
                 op = self.currentToken.text
             self.nextToken()
